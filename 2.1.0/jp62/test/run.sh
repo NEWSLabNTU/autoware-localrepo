@@ -31,6 +31,7 @@ trap "rm -rf $TMPDIR" EXIT
 # Copy required files to Docker context
 cp "$DEB_FILE" "$TMPDIR/autoware-localrepo.deb"
 cp "$SCRIPT_DIR/Dockerfile" "$TMPDIR/Dockerfile"
+cp "$SCRIPT_DIR/check-exports.sh" "$TMPDIR/"
 cp "$SCRIPT_DIR/opencv-preferences" "$TMPDIR/opencv-preferences"
 # The prerequisites script is copied separately from the .deb it ships in, so
 # Docker can cache the (slow) prerequisite layer independently of the packages.

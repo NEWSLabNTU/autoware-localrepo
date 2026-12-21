@@ -503,6 +503,20 @@ fixed six libraries, yet a 1.5.0-3 host that upgraded kept all of them broken
 "Publishing a Release") whenever the ROS packages are rebuilt, and never for
 a meta-only release.
 
+### CMake exports must not name the build container
+
+colcon2deb builds against `/output/workspace/install/<pkg>`. A package that
+passes `${dep_INCLUDE_DIRS}` or a source directory to a PUBLIC include exports
+that path, and CMake then refuses every project that links to it ("Imported
+target ... includes non-existent path"). Running the nodes is not affected, so
+releases up to 2.1.0-humble-2 shipped it in four packages and `just test`
+passed. In 2.1.0, `just localrepo` rewrites the paths with
+`scripts/fix-export-paths.py` and `test/check-exports.sh` builds a small
+project against those packages. The script gives only the packages it changes
+the revision named in the justfile (3). Raise that number only when what it
+writes into them changes; `ros-revision` stays for real rebuilds. Other
+versions do not run it yet.
+
 ### Test the upgrade, not only the fresh install
 
 `just test` installs into a clean container, so it cannot see the problem
