@@ -33,6 +33,9 @@ find_package(Eigen3 REQUIRED)
 $(for dep in "$package" "$@"; do echo "find_package($dep REQUIRED)"; done)
 add_library(use OBJECT use.cpp)
 ament_target_dependencies(use $package $*)
+# Given exported targets, ament_target_dependencies uses only them, and
+# nebula's targets in this release leave out their own include directories.
+target_include_directories(use SYSTEM PRIVATE$(for dep in "$package" "$@"; do printf ' ${%s_INCLUDE_DIRS}' "$dep"; done))
 target_link_libraries(use Eigen3::Eigen)
 CMAKE
     cmake -S "$dir" -B "$dir/build" > "$dir/log" 2>&1 && ! grep -q "doesn't exist" "$dir/log" \
@@ -43,7 +46,7 @@ CMAKE
 failed=0
 check autoware_pointcloud_preprocessor autoware/pointcloud_preprocessor/filter.hpp || failed=1
 check nebula_decoders nebula_decoders/nebula_decoders_hesai/decoders/hesai_decoder.hpp || failed=1
-check nebula_hw_interfaces nebula_hw_interfaces/nebula_hw_interfaces_hesai/hesai_hw_interface.hpp || failed=1
+check nebula_hw_interfaces nebula_hw_interfaces/nebula_hw_interfaces_hesai/hesai_hw_interface.hpp nebula_common || failed=1
 check nebula_ros nebula_ros/hesai/hesai_ros_wrapper.hpp || failed=1
 check eagleye_navigation eagleye_navigation/eagleye_navigation.hpp geometry_msgs sensor_msgs nmea_msgs rtklib_msgs eagleye_msgs tf2_ros tf2_geometry_msgs || failed=1
 check llh_converter llh_converter/llh_converter.hpp || failed=1
