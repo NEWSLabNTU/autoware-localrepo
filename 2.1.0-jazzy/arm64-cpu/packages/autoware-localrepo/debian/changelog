@@ -1,3 +1,13 @@
+autoware-localrepo-2-1-0 (2.1.0-3ubuntu2404arm64cpu) noble; urgency=medium
+
+  * CMake exports of autoware-pointcloud-preprocessor, nebula-hesai,
+    eagleye-navigation and llh-converter no longer name paths of the build
+    container, so workspaces that link to them can be built from source.
+    Nothing is recompiled: these packages have revision 3, the others are
+    unchanged.
+
+ -- Jerry Lin <jerry73204@gmail.com>  Wed, 23 Dec 2026 00:00:00 +0800
+
 autoware-localrepo-2-1-0 (2.1.0-2ubuntu2404arm64cpu) noble; urgency=medium
 
   * autoware-model-downloader-2-1-0 2.1.0-2: models go to
