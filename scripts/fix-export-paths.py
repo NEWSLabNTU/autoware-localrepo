@@ -117,13 +117,21 @@ def fix(deb: Path, revision: int, prefix: str, installed: set[str]) -> str:
                 die(f"{deb.name}: {rel} is not in md5sums as expected")
             sums = sums.replace(f"{old}  {rel}\n", f"{hashlib.md5(f.read_bytes()).hexdigest()}  {rel}\n")
             changed.append(f"{Path(rel).name} ({len(results)} paths)")
-        md5sums.write_text(sums)
         control = root / "DEBIAN/control"
+        # Keep their mtimes, so fixing the same deb twice gives the same bytes
+        # and a patch release does not change unchanged packages' hashes
+        times = {p: p.stat() for p in (md5sums, control)}
+        md5sums.write_text(sums)
         control.write_text(re.sub(r"(?m)^Version: .*$", f"Version: {new_version}", control.read_text()))
+        for p, st in times.items():
+            os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
 
         package, arch = (run("dpkg-deb", "-f", str(deb), k).strip() for k in ("Package", "Architecture"))
         out = Path(tmp) / f"{package}_{new_version}_{arch}.deb"
-        run("dpkg-deb", "--root-owner-group", f"-Z{compression}", "--build", str(root), str(out))
+        # dpkg-deb stamps the ar members and ./ with the build time unless given one
+        epoch = str(int(times[control].st_mtime))
+        subprocess.run(["dpkg-deb", "--root-owner-group", f"-Z{compression}", "--build", str(root), str(out)],
+                       check=True, stdout=subprocess.DEVNULL, env={**os.environ, "SOURCE_DATE_EPOCH": epoch})
         deb.unlink()
         subprocess.run(["cp", str(out), str(deb.parent / out.name)], check=True)
     return f"  {package} {version} -> {new_version}: {', '.join(changed)}"

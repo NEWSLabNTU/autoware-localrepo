@@ -111,3 +111,9 @@ override_dh_auto_install:
 		echo 'no install target: packaging it empty (GPU-free build)'; \
 		DESTDIR=$(CURDIR)/debian/ros-humble-nebula-examples-1-5-0 cmake --install .obj-$(DEB_HOST_GNU_TYPE); \
 	fi
+	# Upstream installs the three nodes but not the shared libraries they link
+	# (install(TARGETS) names only the executables), so none of them starts.
+	install -m 0644 -t $(CURDIR)/debian/ros-humble-nebula-examples-1-5-0/opt/autoware/1.5.0/lib \
+		.obj-$(DEB_HOST_GNU_TYPE)/libhesai_ros_offline_extract_pcd.so \
+		.obj-$(DEB_HOST_GNU_TYPE)/libhesai_ros_offline_extract_bag_pcd.so \
+		.obj-$(DEB_HOST_GNU_TYPE)/libvelodyne_ros_offline_extract_bag_pcd.so

@@ -12,6 +12,8 @@
 # under the same version). Giving the ROS packages the localrepo revision
 # makes a plain upgrade replace them.
 #
+# A deb whose revision is already higher than REVISION keeps it.
+#
 # Only the control file's Version changes. The data member (every installed
 # file) is copied byte for byte, and the inner packages pin no versions of
 # each other, so nothing else refers to the old version.
@@ -22,7 +24,7 @@
 # versions must not move then, or every host reinstalls 450 unchanged packages.
 set -euo pipefail
 
-[ $# -eq 3 ] || { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+[ $# -eq 3 ] || { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 REV=$1 SRC=$2 DEST=$3
 [[ "$REV" =~ ^[0-9]+$ ]] || { echo "error: revision must be a number, not $REV" >&2; exit 2; }
 mkdir -p "$DEST"
@@ -35,7 +37,9 @@ for deb in "$SRC"/*.deb; do
     old=$(dpkg-deb -f "$deb" Version)
     # <upstream>-<inc><dist>, e.g. 0.48.0-0jammy; anything else is left alone
     if [[ "$old" =~ ^(.+)-([0-9]+)([a-z]+)$ ]]; then
-        new="${BASH_REMATCH[1]}-${REV}${BASH_REMATCH[3]}"
+        # A deb that already has a higher revision keeps it: one rebuilt for a
+        # later release by scripts/rebuild-ros-deb.sh
+        new="${BASH_REMATCH[1]}-$(( BASH_REMATCH[2] > REV ? BASH_REMATCH[2] : REV ))${BASH_REMATCH[3]}"
     else
         echo "warning: $(basename "$deb"): version $old not <upstream>-<n><dist>, copied as is" >&2
         cp "$deb" "$DEST/"; continue
@@ -48,7 +52,11 @@ for deb in "$SRC"/*.deb; do
     (cd "$d" && ar x "$deb")
     ctrl=$(cd "$d" && ls control.tar.*); data=$(cd "$d" && ls data.tar.*)
     tar -xf "$d/$ctrl" -C "$d/c"
+    # Keep the extracted mtimes, so restamping the same deb twice gives the
+    # same bytes and a patch release does not change unchanged packages' hashes
+    touch -r "$d/c/control" "$d/stamp"
     sed -i "s/^Version: .*/Version: $new/" "$d/c/control"
+    touch -r "$d/stamp" "$d/c/control" "$d/c"
     rm "$d/$ctrl"
     tar -C "$d/c" --owner=root:0 --group=root:0 --sort=name -caf "$d/$ctrl" .
     rm -f "$out"
