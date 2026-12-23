@@ -1,4 +1,16 @@
-autoware-localrepo-1-7-1 (1.7.1-2ubuntu2204arm64cpu) jammy; urgency=medium
+autoware-localrepo-1-7-1 (1.7.1-3ubuntu2204arm64cpu) jammy; urgency=medium
+
+  * CMake exports of autoware-pointcloud-preprocessor, nebula-hesai,
+    nebula-hesai-hw-interfaces, nebula-continental-hw-interfaces,
+    nebula-robosense-hw-interfaces, nebula-velodyne-hw-interfaces,
+    eagleye-navigation and llh-converter no longer name paths of the build
+    container, so workspaces that link to them can be built from source.
+    Nothing is recompiled: these packages have revision 3, the others are
+    unchanged.
+
+ -- Jerry Lin <jerry73204@gmail.com>  Wed, 23 Dec 2026 00:00:00 +0800
+
+autoware-localrepo-1-7-1 (1.7.1-2ubuntu2204sbsa) jammy; urgency=medium
 
   * autoware-theme-1-7-1 1.7.1-2: the theme script is now
     apply-autoware-theme-1-7-1, so other Autoware versions can be installed

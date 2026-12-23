@@ -509,13 +509,17 @@ colcon2deb builds against `/output/workspace/install/<pkg>`. A package that
 passes `${dep_INCLUDE_DIRS}` or a source directory to a PUBLIC include exports
 that path, and CMake then refuses every project that links to it ("Imported
 target ... includes non-existent path"). Running the nodes is not affected, so
-releases up to 2.1.0-humble-2 shipped it in four packages and `just test`
-passed. In 2.1.0, `just localrepo` rewrites the paths with
-`scripts/fix-export-paths.py` and `test/check-exports.sh` builds a small
-project against those packages. The script gives only the packages it changes
-the revision named in the justfile (3). Raise that number only when what it
-writes into them changes; `ros-revision` stays for real rebuilds. Other
-versions do not run it yet.
+every release up to 1.5.0-humble-5, 1.7.1-2, 1.9.0-humble-3, 2.1.0-humble-2
+and 2.1.0-jazzy-2 shipped it and `just test` passed. Every version's
+`just localrepo` now rewrites the paths with `scripts/fix-export-paths.py`,
+and `test/check-exports.sh` builds a small project against each affected
+package. The script gives only the packages it changes the revision named in
+the justfile: the localrepo revision the fix first shipped in (1.5.0: 6,
+1.7.1: 3, 1.9.0: 4, 2.1.0: 3, 2.1.0-jazzy: 3, on its branch). Raise that
+number only when what it writes into them changes; `ros-revision` stays for
+real rebuilds. The affected set differs by version (nebula split its packages
+between 1.5.0 and 1.7.1), so a new version needs its own check list: run the
+script, and give `check-exports.sh` one line per package it reports.
 
 ### Test the upgrade, not only the fresh install
 

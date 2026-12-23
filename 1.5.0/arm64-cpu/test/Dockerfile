@@ -53,4 +53,8 @@ RUN bash -c 'source /opt/autoware/1.5.0/setup.bash && \
 RUN ! dpkg -l | grep -E '^ii +(libnvinfer|libcudnn|cuda-|libcublas|libcudart)' && \
     ! ldconfig -p | grep -E 'libcudart|libnvinfer|libcudnn'
 
+# A workspace built from source must be able to use the installed packages.
+COPY check-exports.sh /tmp/
+RUN bash /tmp/check-exports.sh && rm /tmp/check-exports.sh
+
 RUN echo "Installation test completed successfully!"

@@ -50,6 +50,10 @@ RUN bash -c 'source /opt/autoware/1.7.1/setup.bash && \
     echo "CYCLONEDDS_URI=$CYCLONEDDS_URI" && \
     echo "Autoware packages: $(ros2 pkg list 2>/dev/null | grep -c autoware)"'
 
+# A workspace built from source must be able to use the installed packages.
+COPY check-exports.sh /tmp/
+RUN bash /tmp/check-exports.sh && rm /tmp/check-exports.sh
+
 # No NVIDIA library may have arrived as a dependency of autoware-full.
 RUN ! dpkg -l | grep -E '^ii +(libnvinfer|libcudnn|cuda-|libcublas|libcudart)' && \
     ! ldconfig -p | grep -E 'libcudart|libnvinfer|libcudnn'

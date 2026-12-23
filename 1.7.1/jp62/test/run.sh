@@ -31,6 +31,7 @@ trap "rm -rf $TMPDIR" EXIT
 # Copy required files to Docker context
 cp "$DEB_FILE" "$TMPDIR/autoware-localrepo.deb"
 cp "$SCRIPT_DIR/Dockerfile" "$TMPDIR/Dockerfile"
+cp "$SCRIPT_DIR/check-exports.sh" "$TMPDIR/"
 cp "$SCRIPT_DIR/opencv-preferences" "$TMPDIR/opencv-preferences"
 
 # Build the test container (arm64 platform)

@@ -68,6 +68,11 @@ localrepo:
         cp "$deb" "$REPODIR/pool/main/"
     done
 
+    # Rewrite the build container's paths in the CMake exports. The packages
+    # this changes get revision 3, the localrepo release it first shipped in;
+    # raise it only if what the script writes into them changes.
+    "$BASEDIR/../../scripts/fix-export-paths.py" 3 "/opt/autoware/{{version}}" "$REPODIR/pool/main"
+
     # Copy meta-packages (except autoware-localrepo and autoware-data)
     # autoware-data is shipped as a separate release asset (~1.9 GiB) so the
     # bundled localrepo stays under GitHub's 2 GiB asset limit.

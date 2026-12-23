@@ -119,4 +119,8 @@ RUN bash -c 'source /opt/autoware/1.9.0/setup.bash && \
     echo "CYCLONEDDS_URI=$CYCLONEDDS_URI" && \
     echo "Autoware packages: $(ros2 pkg list 2>/dev/null | grep -c autoware)"'
 
+# A workspace built from source must be able to use the installed packages.
+COPY check-exports.sh /tmp/
+RUN bash /tmp/check-exports.sh && rm /tmp/check-exports.sh
+
 RUN echo "Installation test completed successfully!"

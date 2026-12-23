@@ -24,6 +24,7 @@ trap "rm -rf $TMPDIR" EXIT
 # (prerequisites script copied separately for better Docker layer caching)
 cp "$DEB_FILE" "$TMPDIR/autoware-localrepo.deb"
 cp "$SCRIPT_DIR/Dockerfile" "$TMPDIR/Dockerfile"
+cp "$SCRIPT_DIR/check-exports.sh" "$TMPDIR/"
 cp "$BASEDIR/packages/autoware-localrepo/src/setup-prerequisites.sh" "$TMPDIR/"
 
 # Build the test container

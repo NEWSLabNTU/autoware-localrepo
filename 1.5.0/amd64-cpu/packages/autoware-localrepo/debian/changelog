@@ -1,3 +1,13 @@
+autoware-localrepo-1-5-0 (1.5.0-6ubuntu2204cpu) jammy; urgency=medium
+
+  * CMake exports of autoware-pointcloud-preprocessor, nebula-decoders,
+    nebula-hw-interfaces, nebula-ros, eagleye-navigation and llh-converter
+    no longer name paths of the build container, so workspaces that link to
+    them can be built from source. Nothing is recompiled: these packages
+    have revision 6, the others are unchanged.
+
+ -- Jerry Lin <jerry73204@gmail.com>  Wed, 23 Dec 2026 00:00:00 +0800
+
 autoware-localrepo-1-5-0 (1.5.0-5ubuntu2204cpu) jammy; urgency=medium
 
   * The ROS packages carry Debian revision 5 (0.48.0-5jammy), set from
